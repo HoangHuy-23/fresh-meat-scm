@@ -223,3 +223,8 @@ services:
       - 9442:9442
     networks:
       - meat_network
+    extra_hosts:
+      - "orderer1.meatsupply.example.com:127.0.0.1"
+      - "orderer2.meatsupply.example.com:127.0.0.1"
+      - "peer0.meatsupply.example.com:127.0.0.1"
+      - "peer0.regulator.example.com:127.0.0.1"
