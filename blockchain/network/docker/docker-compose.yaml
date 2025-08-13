@@ -37,9 +37,13 @@ services:
       - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
       - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
       - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_TLS_CLIENTAUTHREQUIRED=false
+      - CORE_PEER_TLS_CLIENTROOTCAS=[/etc/hyperledger/fabric/tls/ca.crt]
       - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=meat_network
     volumes:
-      - ../crypto-config/peerOrganizations/meatsupply.example.com/peers/peer0.meatsupply.example.com:/etc/hyperledger/fabric
+      - ../../network/crypto-config/peerOrganizations/meatsupply.example.com/peers/peer0.meatsupply.example.com:/etc/hyperledger/fabric
+      - ../../network/crypto-config/peerOrganizations/regulator.example.com/peers/peer0.regulator.example.com/tls/ca.crt:/etc/hyperledger/fabric/tls/ca-regulator.crt
       - peer0.meatsupply.example.com:/var/hyperledger/production
       - /var/run/docker.sock:/host/var/run/docker.sock
     ports:
@@ -85,9 +89,13 @@ services:
       - CORE_PEER_TLS_CERT_FILE=/etc/hyperledger/fabric/tls/server.crt
       - CORE_PEER_TLS_KEY_FILE=/etc/hyperledger/fabric/tls/server.key
       - CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/fabric/tls/ca.crt
+      - CORE_PEER_TLS_CLIENTAUTHREQUIRED=false
+      - CORE_PEER_TLS_CLIENTROOTCAS=[/etc/hyperledger/fabric/tls/ca.crt]
       - CORE_VM_ENDPOINT=unix:///host/var/run/docker.sock
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=meat_network
     volumes:
-      - ../crypto-config/peerOrganizations/regulator.example.com/peers/peer0.regulator.example.com:/etc/hyperledger/fabric
+      - ../../network/crypto-config/peerOrganizations/regulator.example.com/peers/peer0.regulator.example.com:/etc/hyperledger/fabric
+      - ../../network/crypto-config/peerOrganizations/meatsupply.example.com/peers/peer0.meatsupply.example.com/tls/ca.crt:/etc/hyperledger/fabric/tls/ca-meatsupply.crt
       - peer0.regulator.example.com:/var/hyperledger/production
       - /var/run/docker.sock:/host/var/run/docker.sock
     ports:

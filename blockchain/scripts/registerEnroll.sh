@@ -35,10 +35,8 @@ CA1_TLS_CERT_PATH=${PWD}/network/crypto-config/fabric-ca/meatsupply/ca-cert.pem
 CA1_URL="https://admin:adminpw@localhost:7054"
 CA1_NAME="ca.meatsupply.example.com"
 
-# Enroll CA admin
 fabric-ca-client enroll -u $CA1_URL --caname $CA1_NAME --tls.certfiles $CA1_TLS_CERT_PATH
 
-# Tạo config.yaml
 echo 'NodeOUs:
   Enable: true
   ClientOUIdentifier:
@@ -54,7 +52,6 @@ echo 'NodeOUs:
     Certificate: cacerts/localhost-7054-ca-meatsupply-example-com.pem
     OrganizationalUnitIdentifier: orderer' > "${FABRIC_CA_CLIENT_HOME}/msp/config.yaml"
 
-# Đăng ký và Enroll Peer0
 fabric-ca-client register --caname $CA1_NAME --id.name peer0 --id.secret peer0pw --id.type peer --tls.certfiles $CA1_TLS_CERT_PATH
 fabric-ca-client enroll -u https://peer0:peer0pw@localhost:7054 --caname $CA1_NAME -M "${FABRIC_CA_CLIENT_HOME}/peers/peer0.meatsupply.example.com/msp" --csr.hosts peer0.meatsupply.example.com --tls.certfiles $CA1_TLS_CERT_PATH
 cp "${FABRIC_CA_CLIENT_HOME}/msp/config.yaml" "${FABRIC_CA_CLIENT_HOME}/peers/peer0.meatsupply.example.com/msp/config.yaml"
@@ -63,12 +60,10 @@ cp "${FABRIC_CA_CLIENT_HOME}/peers/peer0.meatsupply.example.com/tls/tlscacerts/"
 cp "${FABRIC_CA_CLIENT_HOME}/peers/peer0.meatsupply.example.com/tls/signcerts/"* "${FABRIC_CA_CLIENT_HOME}/peers/peer0.meatsupply.example.com/tls/server.crt"
 cp "${FABRIC_CA_CLIENT_HOME}/peers/peer0.meatsupply.example.com/tls/keystore/"* "${FABRIC_CA_CLIENT_HOME}/peers/peer0.meatsupply.example.com/tls/server.key"
 
-# Đăng ký và Enroll User1
 fabric-ca-client register --caname $CA1_NAME --id.name user1 --id.secret user1pw --id.type client --tls.certfiles $CA1_TLS_CERT_PATH
 fabric-ca-client enroll -u https://user1:user1pw@localhost:7054 --caname $CA1_NAME -M "${FABRIC_CA_CLIENT_HOME}/users/User1@meatsupply.example.com/msp" --tls.certfiles $CA1_TLS_CERT_PATH
 cp "${FABRIC_CA_CLIENT_HOME}/msp/config.yaml" "${FABRIC_CA_CLIENT_HOME}/users/User1@meatsupply.example.com/msp/config.yaml"
 
-# Đăng ký và Enroll Admin
 fabric-ca-client register --caname $CA1_NAME --id.name org1admin --id.secret adminpw --id.type admin --tls.certfiles $CA1_TLS_CERT_PATH
 fabric-ca-client enroll -u https://org1admin:adminpw@localhost:7054 --caname $CA1_NAME -M "${FABRIC_CA_CLIENT_HOME}/users/Admin@meatsupply.example.com/msp" --tls.certfiles $CA1_TLS_CERT_PATH
 cp "${FABRIC_CA_CLIENT_HOME}/msp/config.yaml" "${FABRIC_CA_CLIENT_HOME}/users/Admin@meatsupply.example.com/msp/config.yaml"
@@ -122,11 +117,13 @@ echo "--- Đang tạo chứng chỉ cho Orderer Org ---"
 ORDERER_ORG_DIR=${PWD}/network/crypto-config/ordererOrganizations/example.com
 mkdir -p $ORDERER_ORG_DIR
 
-# --- Xử lý các Orderer thuộc CA1 (MeatSupply) ---
 export FABRIC_CA_CLIENT_HOME=${PWD}/network/crypto-config/peerOrganizations/meatsupply.example.com/
 fabric-ca-client register --caname $CA1_NAME --id.name orderer1 --id.secret ordererpw --id.type orderer --tls.certfiles $CA1_TLS_CERT_PATH
 fabric-ca-client register --caname $CA1_NAME --id.name orderer2 --id.secret ordererpw --id.type orderer --tls.certfiles $CA1_TLS_CERT_PATH
 fabric-ca-client register --caname $CA1_NAME --id.name ordererAdmin --id.secret adminpw --id.type admin --tls.certfiles $CA1_TLS_CERT_PATH
+
+export FABRIC_CA_CLIENT_HOME=${PWD}/network/crypto-config/peerOrganizations/regulator.example.com/
+fabric-ca-client register --caname $CA2_NAME --id.name orderer3 --id.secret ordererpw --id.type orderer --tls.certfiles $CA2_TLS_CERT_PATH
 
 fabric-ca-client enroll -u https://orderer1:ordererpw@localhost:7054 --caname $CA1_NAME -M "${ORDERER_ORG_DIR}/orderers/orderer1.meatsupply.example.com/msp" --csr.hosts orderer1.meatsupply.example.com --tls.certfiles $CA1_TLS_CERT_PATH
 cp "${PWD}/network/crypto-config/peerOrganizations/meatsupply.example.com/msp/config.yaml" "${ORDERER_ORG_DIR}/orderers/orderer1.meatsupply.example.com/msp/config.yaml"
@@ -142,12 +139,6 @@ cp "${ORDERER_ORG_DIR}/orderers/orderer2.meatsupply.example.com/tls/tlscacerts/"
 cp "${ORDERER_ORG_DIR}/orderers/orderer2.meatsupply.example.com/tls/signcerts/"* "${ORDERER_ORG_DIR}/orderers/orderer2.meatsupply.example.com/tls/server.crt"
 cp "${ORDERER_ORG_DIR}/orderers/orderer2.meatsupply.example.com/tls/keystore/"* "${ORDERER_ORG_DIR}/orderers/orderer2.meatsupply.example.com/tls/server.key"
 
-fabric-ca-client enroll -u https://ordererAdmin:adminpw@localhost:7054 --caname $CA1_NAME -M "${ORDERER_ORG_DIR}/users/Admin@example.com/msp" --tls.certfiles $CA1_TLS_CERT_PATH
-
-# --- Xử lý các Orderer thuộc CA2 (Regulator) ---
-export FABRIC_CA_CLIENT_HOME=${PWD}/network/crypto-config/peerOrganizations/regulator.example.com/
-fabric-ca-client register --caname $CA2_NAME --id.name orderer3 --id.secret ordererpw --id.type orderer --tls.certfiles $CA2_TLS_CERT_PATH
-
 fabric-ca-client enroll -u https://orderer3:ordererpw@localhost:8054 --caname $CA2_NAME -M "${ORDERER_ORG_DIR}/orderers/orderer3.regulator.example.com/msp" --csr.hosts orderer3.regulator.example.com --tls.certfiles $CA2_TLS_CERT_PATH
 cp "${PWD}/network/crypto-config/peerOrganizations/regulator.example.com/msp/config.yaml" "${ORDERER_ORG_DIR}/orderers/orderer3.regulator.example.com/msp/config.yaml"
 fabric-ca-client enroll -u https://orderer3:ordererpw@localhost:8054 --caname $CA2_NAME -M "${ORDERER_ORG_DIR}/orderers/orderer3.regulator.example.com/tls" --enrollment.profile tls --csr.hosts orderer3.regulator.example.com --csr.hosts localhost --tls.certfiles $CA2_TLS_CERT_PATH
@@ -155,7 +146,11 @@ cp "${ORDERER_ORG_DIR}/orderers/orderer3.regulator.example.com/tls/tlscacerts/"*
 cp "${ORDERER_ORG_DIR}/orderers/orderer3.regulator.example.com/tls/signcerts/"* "${ORDERER_ORG_DIR}/orderers/orderer3.regulator.example.com/tls/server.crt"
 cp "${ORDERER_ORG_DIR}/orderers/orderer3.regulator.example.com/tls/keystore/"* "${ORDERER_ORG_DIR}/orderers/orderer3.regulator.example.com/tls/server.key"
 
-# Tạo MSP chung cho OrdererOrg
+fabric-ca-client enroll -u https://ordererAdmin:adminpw@localhost:7054 --caname $CA1_NAME -M "${ORDERER_ORG_DIR}/users/Admin@example.com/msp" --tls.certfiles $CA1_TLS_CERT_PATH
+
+# =================================================================
+# TẠO MSP CHUNG CHO ORDERER ORG
+# =================================================================
 echo "--- Tạo MSP chung cho OrdererOrg ---"
 mkdir -p ${ORDERER_ORG_DIR}/msp/cacerts
 mkdir -p ${ORDERER_ORG_DIR}/msp/tlscacerts
@@ -166,6 +161,19 @@ cp ${PWD}/network/crypto-config/peerOrganizations/regulator.example.com/msp/cace
 cp ${PWD}/network/crypto-config/peerOrganizations/meatsupply.example.com/peers/peer0.meatsupply.example.com/tls/tlscacerts/* ${ORDERER_ORG_DIR}/msp/tlscacerts/
 cp ${PWD}/network/crypto-config/peerOrganizations/regulator.example.com/peers/peer0.regulator.example.com/tls/tlscacerts/* ${ORDERER_ORG_DIR}/msp/tlscacerts/
 cp "${ORDERER_ORG_DIR}/users/Admin@example.com/msp/signcerts/"* "${ORDERER_ORG_DIR}/msp/admincerts/"
+
+# =================================================================
+# TRAO ĐỔI CHỨNG CHỈ TLS CA GIỮA CÁC TỔ CHỨC
+# =================================================================
+echo "--- Trao đổi chứng chỉ TLS CA ---"
+# === SỬA LỖI: TẠO THƯ MỤC tlscacerts TRƯỚC KHI COPY ===
+mkdir -p "${PWD}/network/crypto-config/peerOrganizations/meatsupply.example.com/msp/tlscacerts"
+mkdir -p "${PWD}/network/crypto-config/peerOrganizations/regulator.example.com/msp/tlscacerts"
+
+# Copy TLS CA cert của RegulatorOrg vào MSP của MeatSupplyOrg
+cp "${PWD}/network/crypto-config/peerOrganizations/regulator.example.com/peers/peer0.regulator.example.com/tls/ca.crt" "${PWD}/network/crypto-config/peerOrganizations/meatsupply.example.com/msp/tlscacerts/ca.regulator.example.com-cert.pem"
+# Copy TLS CA cert của MeatSupplyOrg vào MSP của RegulatorOrg
+cp "${PWD}/network/crypto-config/peerOrganizations/meatsupply.example.com/peers/peer0.meatsupply.example.com/tls/ca.crt" "${PWD}/network/crypto-config/peerOrganizations/regulator.example.com/msp/tlscacerts/ca.meatsupply.example.com-cert.pem"
 
 # --- Dừng các CA container ---
 echo "--- Dừng Fabric CAs ---"

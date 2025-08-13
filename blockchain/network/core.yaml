@@ -90,3 +90,9 @@ vm:
     attachStdout: true
     hostConfig:
       NetworkMode: host
+
+chaincode:
+  externalBuilders:
+    - name: ccaas_builder
+      path: /builders/ccaas/bin
+
