@@ -1,0 +1,10 @@
+# server/config/config.yaml
+channelName: "meatchannel"
+chaincodeName: "meatcc"
+orgName: "MeatSupplyOrg"
+userName: "User1"
+connectionProfile: "./config/connection-profile.yaml"
+
+# Thêm các đường dẫn này
+userCertPath: "../blockchain/network/crypto-config/peerOrganizations/meatsupply.example.com/users/User1@meatsupply.example.com/msp/signcerts/cert.pem"
+userKeyDir: "../blockchain/network/crypto-config/peerOrganizations/meatsupply.example.com/users/User1@meatsupply.example.com/msp/keystore/"

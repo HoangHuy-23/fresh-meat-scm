@@ -22,3 +22,5 @@ meatcc.tar.gz
 # Logs
 *.log
 
+server/wallet/*
+server/keystore/*
